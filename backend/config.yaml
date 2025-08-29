@@ -1,0 +1,160 @@
+agent:
+  name: "Langie"
+  version: "1.0.0"
+  description: "Structured and logical Lang Graph Agent for customer support workflows"
+
+input_schema:
+  customer_name:
+    type: "string"
+    required: true
+  email:
+    type: "string"
+    required: true
+    format: "email"
+  query:
+    type: "string"
+    required: true
+  priority:
+    type: "string"
+    enum: ["low", "medium", "high", "critical"]
+    default: "medium"
+  ticket_id:
+    type: "string"
+    required: true
+
+stages:
+  intake:
+    id: 1
+    name: "INTAKE"
+    mode: "deterministic"
+    emoji: "📥"
+    abilities:
+      - "accept_payload"
+    mcp_server: "common"
+    description: "Accept and validate incoming customer support request"
+    
+  understand:
+    id: 2
+    name: "UNDERSTAND"
+    mode: "deterministic"
+    emoji: "🧠"
+    abilities:
+      - "parse_request_text"
+      - "extract_entities"
+    mcp_server: "atlas"
+    description: "Parse and understand customer request content"
+    
+  prepare:
+    id: 3
+    name: "PREPARE"
+    mode: "deterministic"
+    emoji: "🛠️"
+    abilities:
+      - "normalize_fields"
+      - "enrich_records"
+      - "add_flags_calculations"
+    mcp_server: "atlas"
+    description: "Prepare and enrich customer data"
+    
+  ask:
+    id: 4
+    name: "ASK"
+    mode: "non-deterministic"
+    emoji: "❓"
+    abilities:
+      - "clarify_question"
+    mcp_server: "common"
+    description: "Ask clarifying questions if needed"
+    threshold: 0.8
+    
+  wait:
+    id: 5
+    name: "WAIT"
+    mode: "deterministic"
+    emoji: "⏳"
+    abilities:
+      - "extract_answer"
+      - "store_answer"
+    mcp_server: "common"
+    description: "Wait for and process customer responses"
+    
+  retrieve:
+    id: 6
+    name: "RETRIEVE"
+    mode: "deterministic"
+    emoji: "📚"
+    abilities:
+      - "knowledge_base_search"
+      - "store_data"
+    mcp_server: "atlas"
+    description: "Search knowledge base for relevant information"
+    
+  decide:
+    id: 7
+    name: "DECIDE"
+    mode: "non-deterministic"
+    emoji: "⚖️"
+    abilities:
+      - "solution_evaluation"
+      - "escalation_decision"
+      - "update_payload"
+    mcp_server: "atlas"
+    description: "Evaluate solutions and make escalation decisions"
+    threshold: 90
+    
+  update:
+    id: 8
+    name: "UPDATE"
+    mode: "deterministic"
+    emoji: "🔄"
+    abilities:
+      - "update_ticket"
+      - "close_ticket"
+    mcp_server: "atlas"
+    description: "Update ticket status and information"
+    
+  create:
+    id: 9
+    name: "CREATE"
+    mode: "deterministic"
+    emoji: "✍️"
+    abilities:
+      - "response_generation"
+    mcp_server: "common"
+    description: "Generate customer response"
+    
+  do:
+    id: 10
+    name: "DO"
+    mode: "deterministic"
+    emoji: "🏃"
+    abilities:
+      - "execute_api_calls"
+      - "trigger_notifications"
+    mcp_server: "atlas"
+    description: "Execute actions and trigger notifications"
+    
+  complete:
+    id: 11
+    name: "COMPLETE"
+    mode: "deterministic"
+    emoji: "✅"
+    abilities:
+      - "output_payload"
+    mcp_server: "common"
+    description: "Generate final structured output"
+
+mcp_servers:
+  common:
+    host: "localhost"
+    port: 8001
+    description: "Internal abilities server"
+  atlas:
+    host: "localhost"
+    port: 8002
+    description: "External system integration server"
+
+workflow:
+  timeout: 300  # seconds
+  retry_attempts: 3
+  log_level: "info"
